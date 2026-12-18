@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import { isLocalPreviewHost } from "@/lib/local-preview";
 import { PHOTO_FOCUS_START_AT } from "@/lib/wedding-schedule";
@@ -25,6 +25,7 @@ type SelectedPhoto = {
 type PhotoGalleryProps = {
   forceOpen?: boolean;
   previewUploads?: boolean;
+  children?: ReactNode;
 };
 
 const PHOTO_WINDOW_START = new Date(PHOTO_FOCUS_START_AT);
@@ -83,6 +84,7 @@ function getOpenPhotoPhase(): PhotoPhase {
 export default function PhotoGallery({
   forceOpen = false,
   previewUploads = false,
+  children,
 }: PhotoGalleryProps = {}) {
   const phase = useSyncExternalStore(
     subscribeToClock,
@@ -222,7 +224,7 @@ export default function PhotoGallery({
     }
   }
 
-  if (phase === "hidden") return null;
+  if (phase === "hidden") return <>{children}</>;
 
   const galleryPhotos =
     phase === "open" &&
@@ -235,12 +237,12 @@ export default function PhotoGallery({
       ? previewPhotos
       : photos;
 
-  return (
+  const gallery = (
     <section
       id="photos"
       data-gold-theme="dark"
       className={`scroll-mt-28 bg-[#181818] pb-28 text-[#f8f6f2] md:pb-28 ${
-        forceOpen ? "pt-8 md:pt-14" : "pt-28 md:pt-36"
+        forceOpen ? "pt-8 md:pt-14" : phase === "open" ? "pt-28 md:pt-32" : "pt-28 md:pt-36"
       }`}
     >
       <Container>
@@ -251,38 +253,16 @@ export default function PhotoGallery({
               : ""
           }
         >
-          {phase !== "gallery" && (
+          {phase === "upcoming" && (
             <div>
               <p className="text-[10px] uppercase tracking-[0.35em] text-[var(--gold-text)] md:text-[11px]">
-                {phase === "upcoming"
-                  ? "Through your eyes"
-                  : forceOpen
-                    ? "Benjamin & Chloe · Wedding photos"
-                    : "The wedding gallery"}
+                Through your eyes
               </p>
-              {phase === "upcoming" ? (
-                <h2 className="mt-4 font-serif text-4xl leading-[1.05] md:mt-6 md:text-7xl">
-                  Share your photos
-                </h2>
-              ) : (
-                <h1
-                  className={`mt-4 max-w-4xl font-serif leading-[0.98] md:mt-6 ${
-                    forceOpen ? "text-4xl md:text-6xl" : "text-5xl md:text-8xl"
-                  }`}
-                >
-                  {forceOpen ? "Share the moment" : "The day, through your eyes"}
-                </h1>
-              )}
-              <p
-                className={`max-w-2xl text-base leading-7 text-neutral-400 md:text-sm ${
-                  forceOpen ? "mt-3" : "mt-6 md:mt-8"
-                }`}
-              >
-                {phase === "upcoming"
-                  ? "On the day, you’ll be able to take a photograph or choose favourites from your phone for everyone to enjoy."
-                  : forceOpen
-                    ? "Take a photo now or pick one from your phone. You can check it before sharing it with everyone."
-                    : "See the celebration as it unfolds. Take a photograph or choose a favourite from your phone and it will appear here for everyone to enjoy."}
+              <h2 className="mt-4 font-serif text-4xl leading-[1.05] md:mt-6 md:text-7xl">
+                Share your photos
+              </h2>
+              <p className="mt-6 max-w-2xl text-base leading-7 text-neutral-400 md:mt-8 md:text-sm">
+                On the day, you’ll be able to take a photograph or choose favourites from your phone for everyone to enjoy.
               </p>
             </div>
           )}
@@ -327,12 +307,12 @@ export default function PhotoGallery({
                   <div
                     id="share-photos"
                     ref={uploadPanelRef}
-                    className="order-1 mt-7 block scroll-mt-28 border border-[#d2a641]/45 bg-[#211f1b] p-4 shadow-[0_20px_70px_rgba(0,0,0,0.32)] md:mt-10 md:p-7"
+                    className="block scroll-mt-28 border border-[#d2a641]/45 bg-[#211f1b] p-4 shadow-[0_20px_70px_rgba(0,0,0,0.32)] md:p-7"
                   >
-                    <div className="mb-4 flex items-center justify-between gap-4">
-                      <p className="text-[10px] uppercase tracking-[0.3em] text-[var(--gold-text)]">
-                        Start here
-                      </p>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <h1 className="font-serif text-3xl leading-tight md:text-4xl">
+                        Share your photos
+                      </h1>
                       <p className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">
                         Up to {MAX_SELECTION} photos
                       </p>
@@ -446,7 +426,7 @@ export default function PhotoGallery({
               )}
 
               <div
-                className={`order-2 ${
+                className={`${
                   phase === "gallery" ? "" : "mt-12 md:mt-16"
                 }`}
               >
@@ -546,5 +526,13 @@ export default function PhotoGallery({
         </div>
       )}
     </section>
+  );
+
+  return (
+    <>
+      {phase !== "open" && children}
+      {gallery}
+      {phase === "open" && children}
+    </>
   );
 }

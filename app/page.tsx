@@ -23,8 +23,9 @@ export default function Home() {
       </a>
       <Navigation />
       <FinalDetails placement="featured" />
-      <WeddingMode />
-      <PhotoGallery />
+      <PhotoGallery>
+        <WeddingMode />
+      </PhotoGallery>
       <Hero />
       <Day />
       <Venue />

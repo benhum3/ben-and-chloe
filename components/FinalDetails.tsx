@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { isLocalPreviewHost } from "@/lib/local-preview";
 import { getWeddingPhase, type WeddingPhase } from "@/lib/wedding-schedule";
 import Container from "./Container";
 
@@ -19,6 +20,12 @@ function getCurrentPhase(): WeddingPhase {
   if (preview === "rsvp-closed" || preview === "final-week") {
     return preview;
   }
+
+  if (preview === "photos" && isLocalPreviewHost(window.location.hostname)) {
+    return "wedding-day";
+  }
+
+  if (preview === "after") return "after";
 
   return getWeddingPhase();
 }
